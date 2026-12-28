@@ -1,4 +1,31 @@
 {
  "updated": "2026-12-28T03:47:18.267Z",
- "items": []
+ "items": [
+  {
+   "id": "my6qqte30",
+   "store": "Amazon",
+   "ref": "B089D1YG11",
+   "domain": "amazon.com",
+   "url": "https://www.amazon.com/dp/B089D1YG11",
+   "name": "MSI B550M PRO-VDH WiFi ProSeries Motherboard (AMD Ryzen 5000, AM4, DDR4, PCIe 4.0, SATA 6Gb/s, M.2, USB 3.2 Gen 1, Wi-Fi, Bluetooth, D-SUB/HDMI/DP, Micro-ATX)",
+   "src": [
+    "https://a.co/d/09aRShag"
+   ],
+   "target": null,
+   "points": [
+    {
+     "d": "2026-12-27",
+     "p": 89.99
+    }
+   ],
+   "added": "2026-12-27",
+   "stock": "In Stock",
+   "coupon": "",
+   "checked": "2026-12-27",
+   "was": null,
+   "sale": false,
+   "error": "",
+   "fails": 0
+  }
+ ]
 }
