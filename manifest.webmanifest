@@ -1,0 +1,25 @@
+{
+ "name": "Price watchlist",
+ "short_name": "Prices",
+ "description": "Target prices and price history for things to buy",
+ "id": "/price-watchlist/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#8a2f1f",
+ "theme_color": "#8a2f1f",
+ "icons": [
+  {
+   "src": "icons/192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icons/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

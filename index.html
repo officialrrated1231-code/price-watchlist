@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Price watchlist</title>
+<meta name="description" content="Target prices and price history for things to buy">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8a2f1f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Prices">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2")}
+/* light, then dark by system setting, then dark by the viewer's choice */
+:root{color-scheme:light;--bg:#fff;--ink:#14211f;--dim:#565c60;--line:#d8dcdd;--band:#8a2f1f;--sun:#ffd84a;--red:#bd2a17;--fill:#a13a27;--soft:#eef0f1}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1c1210;--ink:#f1f0f2;--dim:#b3b1b6;--line:#ffffff2b;--band:#4f1a11;--red:#ff8a75;--fill:#ff9d87;--soft:#ffffff14}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1c1210;--ink:#f1f0f2;--dim:#b3b1b6;--line:#ffffff2b;--band:#4f1a11;--red:#ff8a75;--fill:#ff9d87;--soft:#ffffff14}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h2{font:600 26px/1.1 "Barlow Condensed",sans-serif}h3{font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.in{max-width:1000px;margin:auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.big{font:600 clamp(48px,14vw,84px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:0 16px;font-weight:600;cursor:pointer;background:var(--soft)}
+.go{background:var(--sun);color:#14211f}.bad{color:var(--red)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.dim{color:var(--dim)}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding-block:calc(18px + env(safe-area-inset-top,0px)) 26px}
+.gear{margin-left:auto;background:#ffffff26;color:#fff;width:44px;padding:0;display:grid;place-items:center;flex:none}.gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.set{padding:20px;display:grid;gap:16px}.set h3{border-top:1px solid var(--line);padding-top:16px}.set input:not([type=checkbox]),.set select{width:100%;min-height:46px;border:1px solid var(--dim);border-radius:8px;padding:8px 12px;background:var(--bg);font-weight:400}
+.tick{display:flex;gap:12px;align-items:start}.tick input{width:24px;height:24px;flex:none;accent-color:var(--fill);margin:0}
+#tf{display:flex;gap:8px;padding:0}#tl{flex:1;height:54px;min-height:54px;border:0;border-radius:10px;padding:0 16px;background:#fff;color:#14211f;font-size:17px}#tl::placeholder{color:#5b6b6a}
+.why{display:grid;gap:10px}.why ol{margin:0;padding-left:22px;display:grid;gap:8px}#pc{width:100%;height:76px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--dim);border-radius:8px;padding:8px;background:var(--bg)}a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;padding:0 16px;font-weight:600;background:var(--soft);color:var(--ink);text-decoration:none}
+.mark{width:44px;height:44px;flex:none}
+header h1{display:flex;align-items:center;gap:12px;font:600 22px/1.2 "Barlow Condensed",sans-serif}
+header section{padding-top:18px;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+header p{color:#ffffffd9;max-width:60ch}
+</style>
+<header><div class="in">
+<h1><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M12 18q0-6 6-6h30q4 0 7 3l32 32q5 5 0 10L57 87q-5 5-10 0L15 55q-3-3-3-7z"/><circle cx="28" cy="28" r="6.5" fill="var(--band)"/><path fill="none" stroke="var(--band)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M51 37v29M38 54l13 13 13-13"/><circle cx="80" cy="20" r="9" fill="#ffd84a"/></svg>Price watchlist<button class="gear" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></h1>
+<section><form id="tf" novalidate><input id="tl" type="text" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="Paste a product link" aria-label="Product link"><button class="go">Track</button></form><p id="priceline"></p><div class="row" style="justify-content:flex-start"><button id="rl" style="background:#ffffff26;color:#fff">Refresh</button><button data-new="prices" style="background:#ffffff26;color:#fff">Add by hand</button></div></section>
+</div></header>
+<style>
+main{padding-top:26px}footer{border-top:1px solid var(--line);margin-top:34px;padding-top:16px}main section{display:grid;gap:14px}
+.list{border-top:1px solid var(--line)}
+.it{border-bottom:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.it .num{font:600 24px/1.1 "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.it .full{grid-column:1/-1}.it p{overflow-wrap:anywhere}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.hit{background:var(--sun);color:#14211f;border-radius:4px;padding:1px 7px;font-weight:600}
+.empty{background:var(--soft);border-radius:10px;padding:22px}
+.spark{width:100%;height:46px;grid-column:1/-1;overflow:visible}
+#msg{background:var(--soft);border-radius:10px;padding:14px 16px;margin-bottom:18px}
+</style>
+<main class="in">
+<p id="msg" role="status">Loading your saved entries…</p>
+<section><div class="row"><h2>Watchlist</h2><span class="dim" id="upd"></span></div><div id="auto"></div><div id="prices"></div></section>
+<footer><p class="dim">Tracked links, targets and prices are public in your GitHub repository. Items added by hand stay on this device.</p></footer>
+</main>
+<style>
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100vw - 24px));max-height:88dvh;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#0009}
+form{padding:20px;display:grid;gap:14px}label{display:grid;gap:4px;font-weight:600}label small{font-weight:400;font-size:14px;color:var(--dim)}
+form input,form select,form textarea{width:100%;min-height:46px;border:1px solid var(--dim);border-radius:8px;padding:8px 12px;background:var(--bg);font-weight:400;-webkit-appearance:none;appearance:none}
+#toast{position:fixed;inset:auto 16px calc(20px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;z-index:9;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+#toast button{background:transparent;color:inherit;text-decoration:underline}
+</style>
+<dialog id="dlg" aria-labelledby="ft"><form id="f" novalidate><h2 id="ft"></h2><div id="ff" style="display:grid;gap:14px"></div><p id="ferr" class="bad" role="alert" hidden></p><div class="row"><button type="button" id="fdel" class="bad">Delete</button><span style="flex:1"></span><button type="button" id="fx">Cancel</button><button class="go" id="fs">Save</button></div></form></dialog>
+<dialog id="sd" aria-labelledby="st"><div class="set"><div class="row"><h2 id="st">Settings</h2><button type="button" class="go" id="sx">Done</button></div><p id="sm" role="status" class="bad" hidden></p>
+<label for="s-theme">Appearance<select id="s-theme" data-cfg="theme"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label for="s-cur">Currency<small>Changes the symbol only. Amounts are not converted.</small><select id="s-cur" data-cfg="cur"><option value="USD">US dollar</option><option value="CAD">Canadian dollar</option><option value="MXN">Mexican peso</option><option value="EUR">Euro</option><option value="GBP">British pound</option><option value="AUD">Australian dollar</option></select></label>
+<h3>Price alerts</h3><div class="why"><p class="dim" id="ps"></p><div class="row" style="justify-content:flex-start"><button type="button" class="go" id="pon">Turn on alerts</button></div>
+<div id="pstep" class="why" hidden><p><strong>One-time setup.</strong> This code lets your GitHub job alert this phone. Treat it like a password.</p><textarea id="pc" readonly aria-label="Alert setup code"></textarea>
+<ol><li>Tap Copy code.</li><li>Tap Open GitHub. Enter the name <strong>PUSH_KEYS</strong>, paste the code as the secret, and save.</li><li>Come back and tap Send a test.</li></ol>
+<div class="row" style="justify-content:flex-start"><button type="button" id="pcopy">Copy code</button><a class="btn" id="pgit" target="_blank" rel="noopener">Open GitHub</a><button type="button" id="ptest">Send a test</button></div></div></div>
+<h3>Your data</h3><p class="dim">This covers items you added by hand. Tracked links are kept in your GitHub repository. <span id="bkd"></span></p>
+<div class="row" style="justify-content:flex-start"><button type="button" id="bk">Back up</button><button type="button" id="rs">Restore</button><button type="button" id="er" class="bad">Erase all entries</button><input id="rf" type="file" accept=".json,application/json" hidden></div></div></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="tu">Undo</button></div>
+<script>{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL=['prices','cfg'];
+const D=Object.fromEntries(COL.map(c=>[c,[]])),seen={};
+let db=null,open=null,undo=null,tm;
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,today=()=>iso(new Date());
+const dt=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const days=s=>Math.round((dt(s)-dt(today()))/864e5);
+const addM=(s,n)=>{const d=dt(s),x=new Date(d.getFullYear(),d.getMonth()+n,1);x.setDate(Math.min(d.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return iso(x)};
+const nice=s=>dt(s).toLocaleDateString('en-US',{month:'short',day:'numeric',...(dt(s).getFullYear()!==new Date().getFullYear()&&{year:'numeric'})});
+const usd=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:cfg().cur}),num=n=>Number(n).toLocaleString('en-US');
+const has=v=>v!==''&&v!=null&&!isNaN(v);
+const when=n=>n===0?'today':n===1?'tomorrow':n<0?`${-n} day${n===-1?'':'s'} ago`:`in ${n} days`;
+const F={
+ prices:{t:'Watched item',f:[['name','Item','text',1],['target','Buy at or below','money',0],['link','Link','url',0],['notes','Notes','area',0]]},
+ target:{t:'Target price',f:[['v','Alert me at or below','money',0,'Leave blank to remove the target. GitHub opens next; tap Create there to save.']]},
+ point:{t:'Price check',f:[['p','Price today','money',1],['store','Store','text',0]]}
+};
+const byId=(c,id)=>D[c].find(x=>x.id===id);
+const edit=(c,id,x='')=>`<div class="acts">${x}<button data-edit="${c}" data-id="${esc(id)}">Edit</button></div>`;
+const list=(c,rows,empty)=>$(c).innerHTML=rows.length?`<div class="list">${rows.join('')}</div>`:`<div class="empty">${empty}</div>`;
+// Tracked links live in the GitHub repository; a job there checks them every morning.
+const OWNER=location.hostname.split('.')[0],REPO=location.pathname.split('/')[1]||'price-watchlist',GH=`https://github.com/${OWNER}/${REPO}`;
+let watch={items:[]},pend=[];const CK='price-watchlist-cache',PK='price-watchlist-pending',SK='price-watchlist-push';
+const kept=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const cash=(n,c)=>{try{return Number(n).toLocaleString('en-US',{style:'currency',currency:c||'USD'})}catch{return usd(n)}};
+const ask=(title,body)=>{const a=document.createElement('a');a.href=`${GH}/issues/new?${new URLSearchParams({title,body})}`;a.target='_blank';a.rel='noopener';a.click()};
+async function pull(loud){let w;try{const r=await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/main/data/watch.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;w=await r.json();if(!Array.isArray(w.items))throw 0}catch{if(loud)toast('Couldn’t reach GitHub. Showing the last saved prices.');return}
+  watch=w;keep(CK,w);
+  pend=pend.filter(p=>Date.now()-p.at<864e5&&!w.items.some(i=>(i.src||[]).includes(p.url)));keep(PK,pend);drawAuto();if(loud)toast('Up to date.')}
+function drawAuto(){
+ const it=watch.items.map(x=>{const pt=x.points||[],now=pt.at(-1)?.p,b4=pt.at(-2)?.p;return{...x,pt,now,b4,hit:!!(x.target&&now&&now<=x.target)}}).sort((a,b)=>b.hit-a.hit||!!b.sale-!!a.sale||String(a.name).localeCompare(String(b.name)));
+ const n=it.length,sale=it.filter(x=>x.sale).length,hit=it.filter(x=>x.hit).length;
+ $('priceline').textContent=!n?'Paste a link from a store. It is checked every morning, and your phone is alerted when the price falls.':`${n} tracked. ${sale?`${sale} on sale. `:''}${hit?`${hit} at your target.`:''}`;
+ const ds=it.map(x=>x.checked).filter(Boolean).sort();$('upd').textContent=ds.length?`Checked ${nice(ds.at(-1))}`:'';
+ const wait=pend.map(p=>`<div class="it"><div><h3>${esc(p.url.replace(/^https:\/\/(www\.)?/,'').slice(0,60))}</h3><p class="dim">Waiting for GitHub. If you tapped Create there, it shows here in a minute or two.</p></div><button data-unwait="${esc(p.url)}">Dismiss</button></div>`);
+ const rows=it.map(x=>{const v=x.pt.map(p=>p.p),lo=Math.min(...v),hi=Math.max(...v,lo+1),d=x.b4&&x.now-x.b4;
+  return`<div class="it"><div><h3>${esc(x.name)}</h3><p class="dim">${esc(x.store)}${x.stock&&!/^in stock/i.test(x.stock)?`, ${esc(x.stock)}`:''}</p></div><div><p class="num">${x.now?cash(x.now,x.cur):'–'}</p>${x.was?`<p class="dim" style="text-align:right"><s>${cash(x.was,x.cur)}</s></p>`:''}</div>
+<p class="full">${x.hit?'<span class="hit">At target</span> ':''}${x.sale?'<span class="hit">On sale</span> ':''}${d?`${d<0?'Down':'Up'} ${cash(Math.abs(d),x.cur)} since the last check. `:''}${x.target?`Target ${cash(x.target,x.cur)}. `:''}${v.length>1?`<span class="dim">Lowest seen ${cash(lo,x.cur)}.</span>`:''}</p>${x.coupon?`<p class="full">${esc(x.coupon)}</p>`:''}${x.error?`<p class="full bad">${esc(x.error)}</p>`:''}
+${v.length>1?`<svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Price history, lowest ${cash(lo,x.cur)}, now ${cash(x.now,x.cur)}"><polyline fill="none" stroke="var(--fill)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${v.map((p,i)=>`${i/(v.length-1)*100},${37-(p-lo)/(hi-lo)*34}`).join(' ')}"/></svg>`:''}
+<div class="acts">${/^https:\/\//.test(x.url)?`<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">View</a>`:''}<button data-tgt="${esc(x.id)}">${x.target?'Change target':'Set target'}</button><button data-stop="${esc(x.id)}">Stop</button></div></div>`});
+ const all=[...wait,...rows];$('auto').innerHTML=all.length?`<div class="list">${all.join('')}</div>`:D.prices.length?'':'<div class="empty">Nothing tracked yet. In a store’s app, tap Share, copy the link and paste it at the top.</div>'}
+function draw(){
+ const r=D.prices.map(p=>{const pt=p.points||[],now=pt.at(-1);return{...p,pt,now,ok:!!now&&has(p.target)&&now.p<=p.target}}).sort((a,b)=>b.ok-a.ok||a.name.localeCompare(b.name)),pr=r.filter(x=>x.now),ok=r.filter(x=>x.ok).length;
+ drawAuto();
+ list('prices',r.map(x=>{const lo=x.pt.length?Math.min(...x.pt.map(p=>p.p)):0,hi=Math.max(...x.pt.map(p=>p.p),lo+1);
+  return`<div class="it"><div><h3>${esc(x.name)}</h3>${x.notes?`<p class="dim">${esc(x.notes)}</p>`:''}</div><span class="num">${x.now?usd(x.now.p):'–'}</span><p class="full">${x.ok?'<span class="hit">At target</span> ':''}${has(x.target)?`Target ${usd(x.target)}. `:'No target set. '}${x.now?`<span class="dim">Checked ${nice(x.now.d)}${x.now.store?` at ${esc(x.now.store)}`:''}. Lowest seen ${usd(lo)}.</span>`:''}</p>${x.pt.length>1?`<svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Price history from ${usd(x.pt[0].p)} to ${usd(x.now.p)}"><polyline fill="none" stroke="var(--fill)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${x.pt.map((p,i)=>`${i/(x.pt.length-1)*100},${37-(p.p-lo)/(hi-lo)*34}`).join(' ')}"/></svg>`:''}${edit('prices',x.id,`<button data-point="${esc(x.id)}">Enter price</button>${/^https:\/\//i.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener" style="align-self:center;color:var(--fill);padding:10px">Open link</a>`:''}`)}</div>`}),'');$('prices').hidden=!r.length}
+function toast(t,u){$('tt').textContent=t;undo=u;$('tu').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}
+const say=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
+const clean=({id,...x})=>x;
+async function put(c,id,x){if(!db)throw 0;await db.doc(`${c}/${id}`).set(x)}
+function form(kind,id=null,v={},draft){
+ if(!db||COL.some(c=>!seen[c])){toast('Saved entries haven’t loaded, so nothing can be added yet.');return}
+ const s=F[kind];open={kind,id};$('ft').textContent=kind==='point'||kind==='target'?s.t:(id?'Edit ':'New ')+s.t.toLowerCase();$('ferr').hidden=true;$('fdel').hidden=!id||kind==='point'||kind==='target';$('fs').disabled=false;
+ $('ff').innerHTML=s.f.map(([k,l,t,req,h])=>{const a=`id="f-${k}" name="${k}"`,x=esc(v[k]);
+  return`<label for="f-${k}">${l}${h?`<small>${h}</small>`:''}${t==='area'?`<textarea ${a} rows="2">${x}</textarea>`:`<input ${a} value="${x}" ${t==='number'?'inputmode="numeric"':t==='money'?'inputmode="decimal" placeholder="0.00"':t==='date'?'type="date"':t==='url'?'inputmode="url" autocapitalize="off"':''}>`}</label>`}).join('');
+ $('dlg').showModal()}
+const vals=()=>Object.fromEntries(F[open.kind].f.map(([k])=>[k,$('f-'+k).value.trim()]));
+const fail=(t,k)=>{$('ferr').textContent=t;$('ferr').hidden=false;$('fs').disabled=false;if(k)$('f-'+k).focus()};
+$('f').addEventListener('submit',async e=>{e.preventDefault();if($('fs').disabled)return;
+ const{kind,id}=open,v=vals();
+ for(const[k,l,t,req]of F[kind].f){if(req&&!v[k])return fail(`${l} is needed.`,k);if(v[k]&&(t==='number'||t==='money')){const n=+v[k].replace(/[$,\s]/g,'');if(!isFinite(n)||n<0)return fail(`${l} should be a number.`,k);v[k]=t==='number'?Math.round(n):n}}
+ if(v.link&&!/^https:\/\//i.test(v.link))v.link='https://'+v.link.replace(/^http:\/\//i,'');
+ if(kind==='target'){$('dlg').close();ask('Target',`id: ${id}\ntarget: ${v.v||'none'}\n\nTap Create to save this. It closes by itself.`);toast('Tap Create on GitHub to finish.');return}
+ $('fs').disabled=true;
+ try{
+  if(kind==='point'){const p=byId('prices',id);await put('prices',id,{...clean(p),points:[...(p.points||[]),{p:v.p,store:v.store,d:today()}].slice(-200)})}
+  else{const old=id&&byId(kind,id);await put(kind,id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),{...(old?clean(old):{at:Date.now()}),...v})}
+  $('dlg').close();toast('Saved.')
+ }catch{fail('That didn’t save. Check your connection and try again.')}});
+$('fx').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>open=null);
+$('fdel').onclick=async()=>{const{kind,id}=open,x=clean(byId(kind,id)||{});try{await db.doc(`${kind}/${id}`).delete();$('dlg').close();toast('Deleted.',()=>put(kind,id,x))}catch{fail('That didn’t delete. Try again.')}};
+$('tu').onclick=async()=>{const u=undo;$('toast').hidden=true;try{await u()}catch{toast('Undo didn’t work. Try again.',u)}};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.unwait){pend=pend.filter(p=>p.url!==d.unwait);keep(PK,pend);drawAuto()}
+ else if(d.tgt)form('target',d.tgt,{v:watch.items.find(x=>x.id===d.tgt)?.target||''});
+ else if(d.stop){ask('Stop',`id: ${d.stop}\n\nTap Create to stop tracking this item.`);toast('Tap Create on GitHub to finish.')}
+ else if(d.new)form(d.new,null,{});
+ else if(d.edit)form(d.edit,d.id,byId(d.edit,d.id));
+ else if(d.point)form('point',d.point,{store:byId('prices',d.point).points?.at(-1)?.store});});
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+// Everything is kept on this device only, under one key.
+const KEY='price-watchlist',mem={},subs={};
+const readAll=()=>{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in mem)delete mem[k];Object.assign(mem,o)};
+const writeAll=()=>localStorage.setItem(KEY,JSON.stringify(mem));
+const push=c=>subs[c]?.({docs:Object.keys(mem).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>mem[k]}))});
+const change=(p,v)=>{readAll();if(v)mem[p]=v;else delete mem[p];writeAll();push(p.split('/')[0])};
+const local={doc:p=>({set:async v=>change(p,v),delete:async()=>change(p)}),collection:c=>({onSnapshot(f){subs[c]=f;push(c)}})};
+const DEF={'theme': 'auto', 'cur': 'USD'},cfg=()=>({...DEF,...clean(byId('cfg','app')||{})});
+const note=t=>{$('sm').textContent=t;$('sm').hidden=!t};
+function look(){const c=cfg(),r=document.documentElement;c.theme==='auto'?delete r.dataset.theme:r.dataset.theme=c.theme;}
+function openSet(){const c=cfg();document.querySelectorAll('[data-cfg]').forEach(e=>e.type==='checkbox'?e.checked=!!c[e.dataset.cfg]:e.value=c[e.dataset.cfg]);
+ note('');$('bkd').textContent=c.backup?`Last backup ${nice(c.backup)}.`:'No backup yet.';$('er').textContent='Erase all entries';$('sd').showModal()}
+const setCfg=async x=>{try{await put('cfg','app',{...cfg(),...x});return true}catch{note('That didn’t save. Try again.')}};
+$('gear').onclick=()=>db?openSet():toast('Saved entries haven’t loaded yet.');$('sx').onclick=()=>$('sd').close();
+$('sd').addEventListener('change',async e=>{const k=e.target.dataset.cfg;if(!k)return;note('');let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
+ if(v==='')v=e.target.value=DEF[k];await setCfg({[k]:v})});
+let armed;$('er').onclick=()=>{if($('er').textContent!=='Tap again to erase'){$('er').textContent='Tap again to erase';clearTimeout(armed);armed=setTimeout(()=>$('er').textContent='Erase all entries',4000);return}
+ clearTimeout(armed);try{readAll();const old={...mem};for(const k in mem)if(!k.startsWith('cfg/'))delete mem[k];writeAll();COL.forEach(push);$('sd').close();toast('All entries erased.',async()=>{readAll();Object.assign(mem,old);writeAll();COL.forEach(push)})}catch{note('That didn’t work. Try again.')}};
+$('tf').addEventListener('submit',e=>{e.preventDefault();const u=$('tl').value.match(/https?:\/\/[^\s<>"')]+/i)?.[0]?.replace(/^http:/i,'https:');if(!u)return toast('That doesn’t contain a link. Copy it from the store’s Share button.');
+ pend=[{url:u,at:Date.now()},...pend.filter(p=>p.url!==u)];keep(PK,pend);$('tl').value='';drawAuto();ask('Track',`${u}\n\nTap Create to start tracking this link. It closes by itself.`);toast('Tap Create on GitHub to finish.')});
+$('rl').onclick=()=>pull(true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+// Push alerts: this phone makes its own key pair, and the GitHub job signs alerts with it.
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const can=()=>'PushManager'in window&&'Notification'in window&&'serviceWorker'in navigator;
+function pushLook(){const c=kept(SK),on=!!c&&can()&&Notification.permission==='granted';$('pgit').href=`${GH}/settings/secrets/actions/new`;$('pon').hidden=!can()||on;$('pstep').hidden=!on;$('pc').value=on?JSON.stringify(c):'';
+ $('ps').textContent=!can()?'Install the app first: in Safari tap Share, then Add to Home Screen. Open it from there and come back to this screen.':on?'This phone is signed up for price drops, sales and targets.':'Get a notification when a price drops, a sale starts or a target is hit.'}
+$('gear').addEventListener('click',pushLook);
+$('pon').onclick=async()=>{note('');try{if(await Notification.requestPermission()!=='granted')return note('Notifications are off for this app. Turn them on in iPhone Settings, then try again.');
+ const reg=await navigator.serviceWorker.ready,old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+ const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']),pub=b64(await crypto.subtle.exportKey('raw',kp.publicKey)),priv=(await crypto.subtle.exportKey('jwk',kp.privateKey)).d;
+ const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:un(pub)}),j=sub.toJSON();keep(SK,{pub,priv,sub:{endpoint:j.endpoint,keys:j.keys}});pushLook()}catch{note('Alerts couldn’t be turned on. Close and reopen the app, then try again.')}};
+$('pcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('pc').value);$('pcopy').textContent='Copied'}catch{$('pc').select();note('Press and hold the code to copy it.')}};
+$('ptest').onclick=()=>ask('Test','Tap Create to send a test alert to your phone. It takes about a minute.');
+function start(){
+ watch=kept(CK,watch);pend=kept(PK,[]);pull();
+ draw();
+ try{readAll();writeAll()}catch{say('Saved entries can’t be read on this device. Turn off private browsing, then reopen the app.');return}
+ db=local;for(const c of COL)db.collection(c).onSnapshot(n=>{D[c]=n.docs.map(x=>({...x.data(),id:x.id}));seen[c]=1;look();draw()});
+ say('');navigator.storage?.persist?.().catch(()=>{})
+}
+addEventListener('storage',e=>{if(e.key===KEY&&db){readAll();COL.forEach(push)}});
+$('bk').onclick=async()=>{const done=async()=>{await setCfg({backup:today()});$('bkd').textContent='Backed up today.'};
+ const f=new File([JSON.stringify({app:KEY,saved:today(),data:mem},null,1)],`${KEY}-backup-${today()}.json`,{type:'application/json'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});await done()}catch(e){if(e.name!=='AbortError')note('The backup couldn’t be shared. Try again.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);await done()};
+$('rs').onclick=()=>$('rf').click();
+$('rf').onchange=async()=>{const f=$('rf').files[0];$('rf').value='';if(!f||!db)return;$('sd').close();
+ try{const j=JSON.parse(await f.text());if(j.app!==KEY||!j.data||typeof j.data!=='object')throw 0;
+  const ok=Object.entries(j.data).filter(([k,v])=>/^[a-z]+\/[\w-]+$/.test(k)&&COL.includes(k.split('/')[0])&&v&&typeof v==='object');
+  readAll();const old={...mem};Object.assign(mem,Object.fromEntries(ok));writeAll();COL.forEach(push);
+  toast(`Restored ${ok.length} entr${ok.length===1?'y':'ies'}.`,async()=>{for(const k in mem)delete mem[k];Object.assign(mem,old);writeAll();COL.forEach(push)})
+ }catch{toast(`That isn’t a backup from this app.`)}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+start();
+}</script></body></html>

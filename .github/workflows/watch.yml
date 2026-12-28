@@ -1,0 +1,37 @@
+name: Check prices
+on:
+  schedule:
+    - cron: '23 11 * * *' # every morning, Eastern time
+  issues:
+    types: [opened]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: watch
+jobs:
+  check:
+    # Only the repository's owner can add or change items.
+    if: github.event_name != 'issues' || github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/check.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          PUSH_KEYS: ${{ secrets.PUSH_KEYS }}
+      - name: Save prices
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/watch.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update prices"
+          git pull --rebase origin main
+          git push origin HEAD:main
