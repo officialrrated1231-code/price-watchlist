@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T18:53:34.849Z",
+ "updated": "2027-01-01T18:56:52.875Z",
  "items": [
   {
    "id": "my6qqte30",
@@ -32,12 +32,16 @@
     {
      "d": "2026-12-31",
      "p": 89.99
+    },
+    {
+     "d": "2027-01-01",
+     "p": 89.99
     }
    ],
    "added": "2026-12-27",
-   "stock": "In Stock",
+   "stock": "Only 4 left in stock - order soon.",
    "coupon": "",
-   "checked": "2026-12-31",
+   "checked": "2027-01-01",
    "was": null,
    "sale": false,
    "error": "",
